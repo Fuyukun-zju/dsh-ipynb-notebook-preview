@@ -12,20 +12,12 @@ Cordis 条目 id：`ipynb-notebook-preview`。
    npm publish --access public
    ```
 
-2. 在 GitHub 网页新建一个空仓库（例如 `dsh-ipynb-notebook-preview`），然后把本目录推上去：
-   本目录已初始化好 git 并生成了首个提交；填入你的 GitHub 用户名后执行：
-
-   ```powershell
-   git remote add origin https://github.com/<你的GitHub用户名>/dsh-ipynb-notebook-preview.git
-   git push -u origin main
-   ```
-
-   可选：在 `package.json` 里补上 `repository` / `homepage` 字段后再提交一次。
+2. 仓库已就位：<https://github.com/Fuyukun-zju/dsh-ipynb-notebook-preview>（`package.json` 的 `repository` / `homepage` / `bugs` 已填好，`origin` 已设置并推送 `main`）。
 
 3. 向 `awesome-dsh-plugin/awesome-dsh-plugin` 提 PR，在 README 的「Docs & Rendering」分类下加一行：
 
    ```markdown
-   - [<你的GitHub用户名>/dsh-ipynb-notebook-preview](https://github.com/<你的GitHub用户名>/dsh-ipynb-notebook-preview) - 在右侧文档预览中渲染 Jupyter Notebook（.ipynb）：Markdown 与 KaTeX 数学公式、代码单元格、执行序号与文本/图片/报错输出；只读，不执行代码、不联网。
+   - [Fuyukun-zju/dsh-ipynb-notebook-preview](https://github.com/Fuyukun-zju/dsh-ipynb-notebook-preview) - 在右侧文档预览中渲染 Jupyter Notebook（.ipynb）：Markdown 与 KaTeX 数学公式、代码单元格、执行序号与文本/图片/报错输出；只读，不执行代码、不联网。
    ```
 
    合并后 dsh-market 与官方 Discover 索引会在约一天内自动收录。
