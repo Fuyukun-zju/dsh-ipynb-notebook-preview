@@ -1,0 +1,4 @@
+# dsh-ipynb-notebook-preview bundle layer
+- insert:
+    - id: ipynb-notebook-preview
+      name: dsh-ipynb-notebook-preview

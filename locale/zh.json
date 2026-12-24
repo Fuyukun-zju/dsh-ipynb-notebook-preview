@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Notebook 预览（.ipynb）",
+    "description": "在右侧文档预览中渲染 Jupyter Notebook（.ipynb）：Markdown 单元格、代码单元格、执行序号，以及文本/流式/图片/报错输出。只读预览，不执行代码、不联网、不修改文件。"
+  }
+}

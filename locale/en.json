@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Notebook preview (.ipynb)",
+    "description": "Renders Jupyter Notebooks (.ipynb) in the right-sidebar document preview: Markdown cells, code cells, execution counts, and text/stream/image/error outputs. Read-only preview: it never executes code, makes network requests, or modifies files."
+  }
+}
