@@ -1,6 +1,6 @@
 {
   "name": "dsh-ipynb-notebook-preview",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "在右侧文档预览中渲染 Jupyter Notebook（.ipynb）：Markdown（含 KaTeX 数学公式）、代码单元格、执行序号与文本/图片/报错输出。",
   "license": "MIT",
   "author": "Fuyukun-zju",
@@ -35,7 +35,7 @@
   ],
   "engines": {
     "node": ">=20",
-    "dsh": ">=0.2.0-rc.1 <0.3.0"
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0 || >=0.4.0-rc.1 <0.5.0-0"
   },
   "dsh": {
     "manifestVersion": 1,

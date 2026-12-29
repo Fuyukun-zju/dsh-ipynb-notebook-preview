@@ -1,5 +1,7 @@
 # dsh-ipynb-notebook-preview
 
+> 兼容性：`engines.dsh` 支持 DSH 0.2.2-rc.5（0.2.x）与 DSH 0.4.0-rc.1（0.4.x）。0.4 起客户端运行 React 19；本插件只使用 `require('react')` 的 `createElement` / `Fragment` / `useMemo`（React 19 仍保留），文档预览继续使用 `ctx.documentPreviews.register`（`title` 为函数）与 `sidebar.right.tab.document` 键控插槽，和 0.4.0-rc.1 的 `ui-sidebar-documentpreview` 契约一致。
+
 DeepSeek Harness 的 Jupyter Notebook（`.ipynb`）只读预览插件。
 
 原理：DSH 的右侧文档预览提供 `ctx.documentPreviews.register(...)` 扩展点。本插件为 `ipynb` 后缀注册一个 `text-pages` 渲染器，并在 `sidebar.right.tab.document` 插槽提供渲染组件；不修改 DSH 本体，不调用任何模型，不发网络请求，不执行代码。
