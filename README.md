@@ -17,6 +17,7 @@ dsh plugin add dsh-ipynb-notebook-preview
 ## 功能
 
 - Markdown 单元格：标题、段落、列表（含缩进）、引用、代码块、行内代码、粗体/斜体、链接、表格、分隔线；数学公式（`$...$` 行内、`$$...$$` 与 `\[...\]` 行间）用内置 KaTeX 渲染（KaTeX 仅用于生成 `.katex` 标记，复用 DSH 页面自带的 KaTeX 样式与字体，不加载外部资源）。
+- 代码语法高亮：代码单元格和 Markdown 中带语言标记的代码块复用 DSH 的 `code.viewer`（CodeMirror 6）渲染，与 `.py` 预览一致的语法高亮、行号、文件内查找与复制；支持 Python、R、JavaScript/TypeScript、Shell、SQL、JSON/YAML、C/C++、Java、Go、Rust 等常见语言。文档工具栏的自动换行设置会同步应用到代码查看器。`code.viewer` 不可用或加载失败时回退为纯文本 `pre`。
 - 代码单元格：显示 `In [n]:` 执行序号与代码块。
 - 输出：
   - `stream`（stdout / stderr）；
@@ -41,5 +42,6 @@ node scripts/build.mjs
 - 只读预览，不执行代码，不刷新输出；修改 `.ipynb` 后需重新打开预览或点刷新。
 - 不渲染 `text/html` 输出（如 pandas `Styler`、plotly、widgets），只做去标签的纯文本回退或提示。数学公式支持 KaTeX 语法；`\href` 等需要 trust 的命令不执行，非法 LaTeX 以红色报错形式原样显示。公式渲染依赖 DSH 页面自带的 KaTeX 样式（与聊天数学公式同一套）。
 - 不解析 embedded attachment 图片；图片引用只显示替代文本。
+- 代码语法高亮依赖宿主提供的 `code.viewer`（CodeMirror 6）工厂；在未提供该工厂或查看器加载失败的环境中，代码单元格与 Markdown 代码块会回退为纯文本显示。
 - 仅在 DSH 内置右侧文档预览中生效；`dsh-file-explorer-kit` 的「文件」页签有自己的内联文本预览，不受此插件影响。
 - 非常大的 Notebook 需等待文本分页读完才会渲染（期间显示加载提示）。

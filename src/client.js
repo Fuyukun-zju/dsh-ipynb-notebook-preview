@@ -69,6 +69,7 @@ window.__ModuleLoader__.load({
 
     var CSS = [
       '.dsh-nb-root{box-sizing:border-box;min-width:0;padding:16px 20px 32px;color:var(--dsw-alias-label-primary);font-size:13.5px;line-height:1.6;overflow-wrap:anywhere;}',
+      'div[data-textpreview-body]:has([data-ipynb-preview]){display:block;overflow:auto;}',
       '.dsh-nb-state{padding:12px 0;font-size:12.5px;color:var(--dsw-alias-label-tertiary);}',
       '.dsh-nb-error{padding:10px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;}',
       '.dsh-nb-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 14px;padding:0 0 10px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11.5px;line-height:17px;color:var(--dsw-alias-label-tertiary);}',
@@ -77,6 +78,9 @@ window.__ModuleLoader__.load({
       '.dsh-nb-gutter{flex:none;width:56px;padding-top:9px;text-align:right;font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:11px;line-height:18px;color:var(--dsw-alias-label-tertiary);white-space:nowrap;user-select:none;}',
       '.dsh-nb-main{flex:1;min-width:0;}',
       '.dsh-nb-code{margin:0;padding:10px 12px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);overflow-x:auto;font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:12px;line-height:1.55;white-space:pre;tab-size:4;color:var(--dsw-alias-label-primary);}',
+      '.dsh-nb-code-viewer{margin:0;min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);overflow:hidden;}',
+      '.dsh-nb-code-viewer .dsh-nb-code{margin:0;border:0;border-radius:0;background:transparent;}',
+      '.dsh-nb-code-viewer [data-code-viewer],.dsh-nb-md-code-viewer [data-code-viewer]{min-width:0;max-width:100%;height:auto;}',
       '.dsh-nb-outputs{display:flex;flex-direction:column;gap:4px;margin-top:6px;}',
       '.dsh-nb-output{margin:0;padding:8px 10px;border-left:2px solid var(--dsw-alias-border-l2);border-radius:0 var(--dsw-radius-sm) var(--dsw-radius-sm) 0;background:var(--dsw-alias-bg-base);overflow-x:auto;}',
       '.dsh-nb-output-stderr{border-left-color:var(--dsw-alias-state-warn-primary);}',
@@ -102,6 +106,8 @@ window.__ModuleLoader__.load({
       '.dsh-nb-md blockquote{margin:8px 0;padding:2px 12px;border-left:3px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-secondary);}',
       '.dsh-nb-inline-code{padding:1px 5px;border-radius:var(--dsw-radius-xs);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:.9em;}',
       '.dsh-nb-md-code{margin:10px 0;padding:10px 12px;border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);overflow:auto;font-family:var(--ds-font-family-code,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:12px;line-height:1.55;white-space:pre;}',
+      '.dsh-nb-md-code-viewer{margin:10px 0;min-width:0;border:1px solid var(--dsw-alias-border-l1);border-radius:var(--dsw-radius-sm);background:var(--dsw-alias-bg-base);overflow:hidden;}',
+      '.dsh-nb-md-code-viewer .dsh-nb-md-code{margin:0;border:0;border-radius:0;background:transparent;}',
       '.dsh-nb-hr{margin:14px 0;border:none;border-top:1px solid var(--dsw-alias-border-l1);}',
       '.dsh-nb-table-wrap{margin:10px 0;overflow-x:auto;}',
       '.dsh-nb-table{border-collapse:collapse;font-size:12.5px;line-height:1.5;}',
@@ -292,7 +298,7 @@ window.__ModuleLoader__.load({
         || /^\s*([-*_])(\s*\1){2,}\s*$/.test(line)
     }
 
-    function parseBlocks(lines, keyPrefix) {
+    function parseBlocks(lines, keyPrefix, ctx) {
       var blocks = []
       var i = 0
       var counter = 0
@@ -347,8 +353,23 @@ window.__ModuleLoader__.load({
             i += 1
           }
           if (i < lines.length) i += 1
-          blocks.push(h('pre', { key: nextKey(), className: 'dsh-nb-md-code' },
-            h('code', null, buf.join('\n'))))
+          var fenceKey = nextKey()
+          var fenceSource = buf.join('\n')
+          var fenceExt = codeLanguageExtension(fence[2] || '')
+          if (fenceExt !== '' && ctx && typeof ctx.renderFactorySlot === 'function') {
+            blocks.push(h(CodeWithHighlight, {
+              key: fenceKey,
+              code: fenceSource,
+              path: 'snippet.' + fenceExt,
+              wrap: !!(ctx && ctx.wrap),
+              renderFactorySlot: ctx.renderFactorySlot,
+              className: 'dsh-nb-md-code-viewer',
+              fallback: h('pre', { className: 'dsh-nb-md-code' }, h('code', null, fenceSource)),
+            }))
+          } else {
+            blocks.push(h('pre', { key: fenceKey, className: 'dsh-nb-md-code' },
+              h('code', null, fenceSource)))
+          }
           continue
         }
         var heading = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line)
@@ -393,7 +414,7 @@ window.__ModuleLoader__.load({
             quoteLines.push(lines[i].replace(/^\s*>\s?/, ''))
             i += 1
           }
-          blocks.push(h('blockquote', { key: nextKey(), className: 'dsh-nb-quote' }, parseBlocks(quoteLines, nextKey())))
+          blocks.push(h('blockquote', { key: nextKey(), className: 'dsh-nb-quote' }, parseBlocks(quoteLines, nextKey(), ctx)))
           continue
         }
         if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
@@ -418,9 +439,91 @@ window.__ModuleLoader__.load({
       return prefix + '-' + part + '-' + index
     }
 
-    function renderMarkdown(text, keyPrefix) {
+    function renderMarkdown(text, keyPrefix, ctx) {
       var lines = String(text === null || text === undefined ? '' : text).replace(/\r\n?/g, '\n').split('\n')
-      return parseBlocks(lines, keyPrefix || 'md')
+      return parseBlocks(lines, keyPrefix || 'md', ctx || {})
+    }
+
+    /* ────────────────────────── 代码语法高亮 ────────────────────────── */
+
+    var CODE_LANGUAGE_EXTENSIONS = {
+      py: 'py', python: 'py', ipython: 'py',
+      r: 'r', ir: 'r',
+      jl: 'jl', julia: 'jl',
+      js: 'js', javascript: 'js', node: 'js', nodejs: 'js', jsx: 'jsx',
+      ts: 'ts', typescript: 'ts', tsx: 'tsx',
+      sh: 'sh', bash: 'sh', shell: 'sh', shellscript: 'sh', 'shell-script': 'sh', zsh: 'sh', fish: 'fish',
+      sql: 'sql',
+      json: 'json', jsonc: 'json', jsonl: 'json', ipynb: 'json',
+      yaml: 'yaml', yml: 'yaml',
+      toml: 'toml',
+      ini: 'ini', conf: 'ini', cfg: 'ini', properties: 'ini',
+      md: 'md', markdown: 'md', rmd: 'md',
+      html: 'html', htm: 'html', xhtml: 'html',
+      css: 'css', scss: 'scss', less: 'less',
+      xml: 'xml', svg: 'xml', xsd: 'xml',
+      c: 'c', h: 'c',
+      'c++': 'cpp', cpp: 'cpp', cc: 'cpp', cxx: 'cpp', hpp: 'cpp', hh: 'cpp',
+      'c#': 'cs', csharp: 'cs', cs: 'cs', 'f#': 'fs', fsharp: 'fs', fs: 'fs',
+      java: 'java', kotlin: 'kotlin', kt: 'kotlin', scala: 'scala',
+      go: 'go', golang: 'go', rust: 'rs', rs: 'rs',
+      ruby: 'rb', rb: 'rb', php: 'php', swift: 'swift', dart: 'dart',
+      lua: 'lua', perl: 'pl', pl: 'pl', powershell: 'ps1', ps1: 'ps1',
+      haskell: 'hs', hs: 'hs', latex: 'tex', tex: 'tex',
+      proto: 'proto', protobuf: 'proto',
+      diff: 'diff', patch: 'diff', http: 'http', vue: 'vue',
+      groovy: 'groovy', gradle: 'groovy', cmake: 'cmake',
+      text: '', txt: '', plaintext: '', plain: '',
+    }
+
+    function codeLanguageExtension(language) {
+      if (typeof language !== 'string') return ''
+      var raw = language.trim().toLowerCase()
+      if (raw === '') return ''
+      var compact = raw.replace(/\s+/g, '').replace(/^\{|\}$/g, '')
+      var primary = raw.split(/[\s(,;]+/)[0] || raw
+      var bases = [compact, primary.replace(/^\{|\}$/g, '')]
+      for (var b = 0; b < bases.length; b += 1) {
+        var base = bases[b]
+        if (base === '') continue
+        var trimmedVersion = base.replace(/[0-9]+(?:\.[0-9]+)*$/, '')
+        var candidates = [base, trimmedVersion, base.replace(/\./g, ''), trimmedVersion.replace(/\./g, '')]
+        for (var i = 0; i < candidates.length; i += 1) {
+          var candidate = candidates[i]
+          if (candidate !== '' && Object.prototype.hasOwnProperty.call(CODE_LANGUAGE_EXTENSIONS, candidate)) {
+            return CODE_LANGUAGE_EXTENSIONS[candidate]
+          }
+        }
+      }
+      return ''
+    }
+
+    function createCodeViewerElement(props, onFailure) {
+      var fallback = props.fallback
+      var source = typeof props.code === 'string' ? props.code : ''
+      if (source === '' || typeof props.renderFactorySlot !== 'function') return fallback
+      var viewer = null
+      try {
+        viewer = props.renderFactorySlot('code.viewer', {
+          code: source,
+          path: props.path ? props.path : undefined,
+          wrap: !!props.wrap,
+          partial: false,
+          onLoadFailure: onFailure,
+        }, { fallback: fallback })
+      } catch (error) {
+        viewer = null
+      }
+      if (viewer === null || viewer === undefined || viewer === false) return fallback
+      return h('div', { className: props.className, 'data-ipynb-code-viewer': '' }, viewer)
+    }
+
+    function CodeWithHighlight(props) {
+      var failedState = React.useState(false)
+      var failed = failedState[0]
+      var setFailed = failedState[1]
+      if (failed) return props.fallback
+      return createCodeViewerElement(props, function () { setFailed(true) })
     }
 
     /* ────────────────────────── Notebook 解析与渲染 ────────────────────────── */
@@ -536,13 +639,18 @@ window.__ModuleLoader__.load({
       }))
     }
 
-    function renderCell(cell, index, t) {
+    function renderCell(cell, index, t, options) {
+      options = options || {}
       var kind = cell && typeof cell.cell_type === 'string' ? cell.cell_type : 'code'
       var source = joinSource(cell && cell.source)
       if (kind === 'markdown') {
+        var markdownCtx = {}
+        if (typeof options.renderFactorySlot === 'function') {
+          markdownCtx = { renderFactorySlot: options.renderFactorySlot, wrap: !!options.wrap }
+        }
         return h('div', { key: 'cell-' + index, className: 'dsh-nb-cell dsh-nb-cell-md' },
           h('div', { className: 'dsh-nb-gutter' }, t('markdownPrompt')),
-          h('div', { className: 'dsh-nb-main dsh-nb-md' }, renderMarkdown(source, 'md-' + index)))
+          h('div', { className: 'dsh-nb-main dsh-nb-md' }, renderMarkdown(source, 'md-' + index, markdownCtx)))
       }
       if (kind === 'raw') {
         return h('div', { key: 'cell-' + index, className: 'dsh-nb-cell dsh-nb-cell-raw' },
@@ -551,10 +659,23 @@ window.__ModuleLoader__.load({
       }
       var count = cell ? cell.execution_count : null
       var prompt = 'In [' + (count === null || count === undefined ? ' ' : count) + ']:'
+      var cellLanguage = typeof options.language === 'string' ? options.language.trim() : ''
+      if (cellLanguage === '') cellLanguage = 'python'
+      var cellExt = codeLanguageExtension(cellLanguage)
+      var cellPath = cellExt !== '' ? 'cell-' + index + '.' + cellExt : ''
+      var codeNode = h(CodeWithHighlight, {
+        key: 'code',
+        code: source,
+        path: cellPath,
+        wrap: !!options.wrap,
+        renderFactorySlot: options.renderFactorySlot,
+        className: 'dsh-nb-code-viewer',
+        fallback: h('pre', { key: 'code-fallback', className: 'dsh-nb-code' }, source),
+      })
       return h('div', { key: 'cell-' + index, className: 'dsh-nb-cell dsh-nb-cell-code' },
         h('div', { className: 'dsh-nb-gutter' }, prompt),
         h('div', { className: 'dsh-nb-main' },
-          h('pre', { className: 'dsh-nb-code' }, source),
+          codeNode,
           renderOutputs(cell && cell.outputs, t)))
     }
 
@@ -620,7 +741,13 @@ window.__ModuleLoader__.load({
       if (cells.length === 0) {
         body = h('div', { className: 'dsh-nb-state' }, t('empty'))
       } else {
-        body = cells.map(function (cell, index) { return renderCell(cell, index, t) })
+        body = cells.map(function (cell, index) {
+          return renderCell(cell, index, t, {
+            language: language,
+            wrap: !!(props && props.wrap),
+            renderFactorySlot: props && typeof props.renderFactorySlot === 'function' ? props.renderFactorySlot : null,
+          })
+        })
       }
       return h('div', { className: 'dsh-nb-root', 'data-ipynb-preview': '' },
         h('div', { className: 'dsh-nb-meta' }, metaChildren),
@@ -701,6 +828,7 @@ window.__ModuleLoader__.load({
       NS: NS,
       ZH: ZH,
       EN: EN,
+      CSS: CSS,
       parseNotebookText: parseNotebookText,
       renderMarkdown: renderMarkdown,
       renderMath: renderMath,
@@ -711,6 +839,9 @@ window.__ModuleLoader__.load({
       stripHtml: stripHtml,
       parseInline: parseInline,
       NotebookBody: NotebookBody,
+      codeLanguageExtension: codeLanguageExtension,
+      createCodeViewerElement: createCodeViewerElement,
+      CodeWithHighlight: CodeWithHighlight,
     }
     return module.exports
   },
