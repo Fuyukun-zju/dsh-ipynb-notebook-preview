@@ -1,7 +1,7 @@
 {
   "name": "dsh-ipynb-notebook-preview",
-  "version": "0.1.1",
-  "description": "在右侧文档预览中渲染 Jupyter Notebook（.ipynb）：Markdown（含 KaTeX 数学公式）、代码单元格、执行序号与文本/图片/报错输出。",
+  "version": "0.2.0",
+  "description": "在右侧文档预览中渲染并执行 Jupyter Notebook（.ipynb）：Markdown（含 KaTeX 数学公式）、代码单元格、Python 环境选择、单元格运行/中断/重启与输出展示，支持将执行结果写回 Notebook。",
   "license": "MIT",
   "author": "Fuyukun-zju",
   "repository": {
@@ -52,6 +52,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test",
     "prepack": "node scripts/build.mjs"
   },
   "keywords": [
@@ -61,6 +62,11 @@
     "jupyter",
     "notebook",
     "ipynb",
+    "execute",
+    "python",
     "preview"
-  ]
+  ],
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
 }

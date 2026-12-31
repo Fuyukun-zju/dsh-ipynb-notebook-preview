@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Notebook preview (.ipynb)",
-    "description": "Renders Jupyter Notebooks (.ipynb) in the right-sidebar document preview: Markdown cells, code cells, execution counts, and text/stream/image/error outputs. Read-only preview: it never executes code, makes network requests, or modifies files."
+    "title": "Notebook preview and execution (.ipynb)",
+    "description": "Render and run Jupyter Notebooks (.ipynb) in the right-sidebar document preview: Markdown with KaTeX, code cells, Python environment selection, per-cell run/interrupt/restart, and text/image/rich/error outputs. Execution results can be written back to the notebook file."
   }
 }
